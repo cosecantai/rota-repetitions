@@ -34,3 +34,16 @@ import RotaRectangular
 #print axioms Repetition.factorialBound
 #print axioms Repetition.matroidFactorialBound
 #print axioms RotaPacking.Fractional.realizes
+#check Repetition.reserveAndRound
+#print axioms Repetition.splitLe
+#print axioms Repetition.splitLaw
+#print axioms Repetition.splitSquare
+#print axioms Repetition.refinement
+#print axioms Repetition.usage_sum
+#print axioms Repetition.exactOn
+#print axioms Repetition.usage_le
+#print axioms Repetition.reserve
+#print axioms Repetition.sparse
+#print axioms Repetition.usage_cast
+#print axioms Repetition.roundResidual
+#print axioms Repetition.reserveAndRound

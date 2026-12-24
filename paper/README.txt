@@ -22,6 +22,9 @@ FILES
     ../RotaRectangular/Walk.lean
         Factorial-period walk and uniform eventual threshold.
 
+    ../RotaRectangular/Reserve.lean
+        Tight-set refinement, reserve cost and sparse partial rounding.
+
 HOW TO REPRODUCE
 
 With Git and elan installed, run from the repository root

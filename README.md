@@ -25,6 +25,12 @@ The public theorem [Repetition.matroidFactorialBound](RotaRectangular/Walk.lean)
 
 [Repetition.lean](RotaRectangular/Repetition.lean) gives the separate rational residual criterion and the earlier denominator argument.
 
+## Progress toward a polynomial threshold
+
+[Reserve.lean](RotaRectangular/Reserve.lean) proves a separate partial decomposition bound. The theorem `Repetition.reserveAndRound` first refines the rank function while preserving the input bases. Each rainbow basis for this refinement remains valid in the original matroid. For any reserve of $m$ such bases and $k\ge nm$, it constructs additional integral columns leaving at most $n^2$ unused occurrences per row. The residual counts satisfy every scaled rank inequality and all residual row sums agree.
+
+The remaining step for this approach is an integral correction procedure using the reserved bases. The factorial bound above does not use this partial decomposition.
+
 ## Status
 
 Lean verifies exact decomposition for every integer $k\ge (n-1)n!$ in every positive rank, including overlapping input bases. It also verifies the rational residual criterion with all subset tests. The proposed polynomial threshold and the additive bound remain unverified. The unrestricted conjecture remains open in this work.
