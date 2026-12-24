@@ -1,1 +1,49 @@
-# rota-repetitions
+# A bound for repeated decompositions into rainbow bases
+
+**Sidhartha Mani and Pranjal Mittal** · Coresource AI, Inc. · Private review draft
+
+[Paper](paper/rota_repetitions.pdf) · [TeX source](paper/rota_repetitions.tex) · [Verification](VERIFICATION.md) · [Review notes](REVIEW.md)
+
+How many copies of each occurrence suffice to make a decomposition possible? We propose a bound of $C n^{3/2}(\log(2n))^{5/2}$ for arbitrary rank-$n$ matroids. The conclusion applies to every integer multiplicity above that threshold.
+
+## How the construction works
+
+For the two rows $(a,b)$ and $(a,b)$ with independent $a,b$, use $(a,b)$ and $(b,a)$ as columns. Repeating this decomposition $k$ times uses all $4k$ copies exactly once. The general argument reserves corrections before rounding, without assuming a one-copy solution.
+
+## Related work
+
+Lin gives the sufficient bound $2n^5$. We follow the integral correction strategy and bound the required multiplicity through local exchanges, sampling and discrepancy. See [Lin, The lattice of rainbow bases in a matroid and a polynomial bound for repeated decompositions](https://hexagonmath.org/pdf/2612.01759v1). [Literature notes](NOVELTY.md) record the limits of the comparison.
+
+
+## Status
+
+This manuscript has no Lean formalization. Finite computations illustrate the local integer corrections. The global rounding and multiplicity bound require independent review. The unrestricted conjecture remains open in this work.
+
+The manuscript has been typeset and the included checks have run. Independent review is pending. Track the supply of integer corrections through the final rounding step and check every multiplicity above the threshold.
+
+## Layout
+
+The [paper directory](paper/) contains the standalone source, PDF and [ancillary guide](paper/README.txt). The [scripts directory](scripts/) contains the reproducibility tools. The [checksums](SHA256SUMS) identify the files in this review package.
+
+## Building
+
+
+Run the finite checks with Python 3.10 or later.
+
+~~~sh
+python3 -B scripts/check_local_lattice.py
+~~~
+
+In the paper directory run pdfLaTeX three times to resolve the references. The TeX source contains its own bibliography.
+
+~~~sh
+cd paper
+for pass in 1 2 3
+do
+  pdflatex -halt-on-error -interaction=nonstopmode rota_repetitions.tex || exit 1
+done
+~~~
+
+## License
+
+The [Apache License 2.0](LICENSE) covers the code. The authors retain the rights to the manuscript and PDF. Redistribution of the draft awaits approval.
