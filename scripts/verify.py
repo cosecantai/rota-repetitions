@@ -9,6 +9,12 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = "RotaRectangular"
 REQUIRED = {
+    "Repetition.tradeArray",
+    "Repetition.extendPeriod",
+    "Repetition.matroidEventual",
+    "Repetition.walk",
+    "Repetition.factorialPeriod",
+    "Repetition.matroidFactorialBound",
     "Repetition.Square.count",
     "Repetition.remainder",
     "Repetition.balanced",

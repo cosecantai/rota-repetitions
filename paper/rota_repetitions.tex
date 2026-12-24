@@ -470,8 +470,21 @@ The step $a=1$ is deterministic. On iteration each row pays once as current and 
 
 \small
 
-\section*{Verification and scope}
-Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified. \href{https://github.com/cosecantai/rota-repetitions/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
+\section*{A separate verified bound}
+Here is an elementary argument for consecutive multiplicities. The threshold grows faster than Lin's polynomial bound.
+
+The matching walk in Section~7 gives a decomposition at $d=(n-1)!$. Count all $n!$ walks. Each first-row occurrence appears on $(n-1)!$ walks. In any later row an occurrence survives all but one of the $n$ first choices, since the deletions form a bijection. By induction it appears $(n-2)!$ times in each surviving branch.
+
+Now fix a rainbow basis $R=\{r_i\}$ and match row $i$ to its slots by supported exchanges. Write $x_{ij}$ for the entry matched to $r_j$, so $x_{ii}=r_i$. For each unordered pair $i,j$ remove $r_i,r_j$ and try $x_{ij},x_{ji}$. If this gives a basis, take it and $R$. Otherwise the two new entries are parallel after contracting the retained entries. Each may then replace its own row's reference element separately, by the two supported exchanges. Take the resulting two bases. In both cases the sum of the two incidence vectors is
+\[
+  2\ind R+\delta_{x_{ij}}+\delta_{x_{ji}}-\delta_{r_i}-\delta_{r_j}.
+\]
+Summing and adding $n$ more copies of $R$ gives $n^2$ rainbow bases with total $\ind E+n(n-1)\ind R$.
+
+Given any decomposition at $d>0$, write $k=qd+t$ with $0\le t<d$. Take $q$ copies of that list. Select $t$ distinct positions in the original list, allowing equal bases in different positions. If $q\ge n(n-1)$, replace $n(n-1)$ copies of each selected position by the corresponding $n^2$ bases above. Each replacement adds $\ind E$. This proves the conclusion whenever $k\ge n(n-1)d$.
+
+\medskip
+Lean verifies exact decomposition for every integer $k\ge (n-1)n!$ in every positive rank, including overlapping input bases. It also verifies the rational residual criterion with all subset tests. The proposed polynomial threshold and the additive bound remain unverified. \href{https://github.com/cosecantai/rota-repetitions/tree/paper-review}{Private review materials} include the sources and reproduction instructions. Independent review of this draft is pending.
 \subsection*{Use of AI tools}
 The present work follows a study of Rota's conjecture by the research agent cosecant.ai. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, literature comparisons and manuscript preparation. Coresource AI, Inc., with which the authors are affiliated, develops cosecant.ai.
 \begin{thebibliography}{9}

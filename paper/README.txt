@@ -3,7 +3,7 @@ Ancillary files for the paper
     A bound for repeated decompositions into rainbow bases
     Sidhartha Mani and Pranjal Mittal (Coresource AI, Inc.)
 
-Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified.
+Lean verifies exact decomposition for every integer $k\ge (n-1)n!$ in every positive rank, including overlapping input bases. It also verifies the rational residual criterion with all subset tests. The proposed polynomial threshold and the additive bound remain unverified.
 
 FILES
 
@@ -16,6 +16,11 @@ FILES
 
     ../RotaRectangular/Repetition.lean
         Rational residual criterion and exact decompositions at multiples.
+
+    ../RotaRectangular/Trades.lean
+        Pair exchanges and removal of the divisibility condition.
+    ../RotaRectangular/Walk.lean
+        Factorial-period walk and uniform eventual threshold.
 
 HOW TO REPRODUCE
 

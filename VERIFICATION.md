@@ -2,9 +2,11 @@
 
 24 December 2026 · Private review copy
 
-Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified.
+Lean verifies exact decomposition for every integer $k\ge (n-1)n!$ in every positive rank, including overlapping input bases. It also verifies the rational residual criterion with all subset tests. The proposed polynomial threshold and the additive bound remain unverified.
 
-**7 axiom checks and 9 modules replayed** with Lean 4.36.0. The allowlist contains only propext, Classical.choice and Quot.sound. Allocation and the six Packing modules come from the private packing development at `2bbdb677aeb05ddf0a846fa80dfefc2f701d690e`, with the fractional construction specialized to rational arithmetic. The proof tests every subset. The reduction to flats of tight pieces remains outside its scope.
+**28 axiom checks and 11 modules replayed** with Lean 4.36.0. The allowlist contains only propext, Classical.choice and Quot.sound. Allocation and the six Packing modules come from the private packing development at `2bbdb677aeb05ddf0a846fa80dfefc2f701d690e`, with the fractional construction specialized to rational arithmetic. The proof tests every subset. The reduction to flats of tight pieces remains outside its scope.
+
+The factorial threshold follows from the exchange walk and the pair identity. The period-to-threshold conversion in `Repetition.extendPeriod` works with any feasible positive multiplicity $d$. It gives all $k\ge n(n-1)d$ without divisibility. This argument is independent of the manuscript's rounding estimate.
 
 ## Finite checks
 

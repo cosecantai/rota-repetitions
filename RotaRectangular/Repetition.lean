@@ -122,16 +122,10 @@ theorem multiples (h : Square ρ B) :
 
 def row (i : Fin n) := univ.image (fun k : Fin n => (i,k))
 
-/-- Every positive-rank square has an exact decomposition at all multiples
-of some positive period, even with overlapping input bases. -/
-theorem matroidMultiples {α : Type*} (M : Matroid α) (π : Fin n × Fin n → α)
+theorem matroidSquare {α : Type*} (M : Matroid α) (π : Fin n × Fin n → α)
     (hn : 0 < n) (rank : M.eRank = n)
     (rows : ∀ i, M.IsBase (Set.range fun j => π (i,j))) :
-    ∃ d : ℕ, 0 < d ∧ ∀ k : ℕ, d ∣ k →
-      ∃ c : Finset (Fin n × Fin n) → ℕ, (∑ U, c U) = k * n ∧
-        (∀ U, c U ≠ 0 → (∀ i, (row i ∩ U).card = 1) ∧
-           Set.InjOn π ↑U ∧ M.IsBase (π '' (U : Set (Fin n × Fin n)))) ∧
-        ∀ e, (∑ U, if e ∈ U then c U else 0) = k := by
+    Square (occRank M π) row := by
   have sep : Separated (row (n := n)) := by
     intro i j ne
     apply disjoint_left.mpr
@@ -156,9 +150,17 @@ theorem matroidMultiples {α : Type*} (M : Matroid α) (π : Fin n × Fin n → 
       rw [← occRank_cast, rank] at h
       exact_mod_cast h
     · exact (base ⟨0,hn⟩).symm.trans_le ((occRank_law M π).mono (subset_univ _))
-  obtain ⟨d,hd,all⟩ := multiples sq
-  refine ⟨d,hd,fun k div => ?_⟩
-  obtain ⟨c,total,valid,eq⟩ := all k div
+  exact sq
+
+theorem liftCounts {α : Type*} (M : Matroid α) (π : Fin n × Fin n → α)
+    (rank : M.eRank = n) (sq : Square (occRank M π) row)
+    {k : ℕ} (hc : Decomposition (occRank M π) row k) :
+    ∃ c : Finset (Fin n × Fin n) → ℕ, (∑ U, c U) = k * n ∧
+        (∀ U, c U ≠ 0 → (∀ i, (row i ∩ U).card = 1) ∧
+           Set.InjOn π ↑U ∧ M.IsBase (π '' (U : Set (Fin n × Fin n)))) ∧
+        ∀ e, (∑ U, if e ∈ U then c U else 0) = k := by
+  have sep := sq.sep
+  obtain ⟨c,total,valid,eq⟩ := hc
   refine ⟨c,total,fun U hu => ?_,eq⟩
   have good := valid U hu
   have size : U.card = n := by
@@ -175,5 +177,19 @@ theorem matroidMultiples {α : Type*} (M : Matroid α) (π : Fin n × Fin n → 
       (by rw [hr,same,Set.encard_coe_eq_coe_finsetCard])
   exact ⟨good.one,U.finite_toSet.injOn_of_encard_image_eq same,
     hind.isBase_of_eRk_ge hfin (by rw [rank,hr,size])⟩
+
+/-- Every positive-rank square has an exact decomposition at all multiples
+of some positive period, even with overlapping input bases. -/
+theorem matroidMultiples {α : Type*} (M : Matroid α) (π : Fin n × Fin n → α)
+    (hn : 0 < n) (rank : M.eRank = n)
+    (rows : ∀ i, M.IsBase (Set.range fun j => π (i,j))) :
+    ∃ d : ℕ, 0 < d ∧ ∀ k : ℕ, d ∣ k →
+      ∃ c : Finset (Fin n × Fin n) → ℕ, (∑ U, c U) = k * n ∧
+        (∀ U, c U ≠ 0 → (∀ i, (row i ∩ U).card = 1) ∧
+           Set.InjOn π ↑U ∧ M.IsBase (π '' (U : Set (Fin n × Fin n)))) ∧
+        ∀ e, (∑ U, if e ∈ U then c U else 0) = k := by
+  have sq := matroidSquare M π hn rank rows
+  obtain ⟨d,hd,all⟩ := multiples sq
+  exact ⟨d,hd,fun k div => liftCounts M π rank sq (all k div)⟩
 
 end Repetition

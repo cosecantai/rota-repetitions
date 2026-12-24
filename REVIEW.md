@@ -2,7 +2,7 @@
 
 Track the supply of integer corrections through the final rounding step and check every multiplicity above the threshold.
 
-Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified.
+Lean verifies exact decomposition for every integer $k\ge (n-1)n!$ in every positive rank, including overlapping input bases. It also verifies the rational residual criterion with all subset tests. The proposed polynomial threshold and the additive bound remain unverified.
 
 - [ ] Reconstruct the main estimate and check all quantifiers and boundary cases.
 - [ ] Compare the proof with the cited sources and confirm the stated scope of the diagnostics.

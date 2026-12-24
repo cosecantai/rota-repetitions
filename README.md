@@ -17,11 +17,17 @@ Lin gives the sufficient bound $2n^5$. We follow the integral correction strateg
 
 ## Formal proof
 
-[Repetition.lean](RotaRectangular/Repetition.lean) constructs rational weights of total mass $n$ with marginal one at each occurrence. Clearing denominators gives integer counts for $kn$ rainbow bases, each occurrence used exactly $k$ times, whenever $d$ divides $k$. See `Repetition.matroidMultiples`.
+The public theorem [Repetition.matroidFactorialBound](RotaRectangular/Walk.lean) covers every integer $k\ge(n-1)n!$. It permits arbitrary overlapping input bases and counts each occurrence separately. This elementary bound is asymptotically weaker than Lin's published bound.
+
+1. [Walk.lean](RotaRectangular/Walk.lean) counts all $n!$ paths through the exchange matchings. Each occurrence appears $(n-1)!$ times.
+2. [Trades.lean](RotaRectangular/Trades.lean) replaces $n(n-1)$ copies of a reference rainbow basis with $n^2$ rainbow bases. This adds one copy of each occurrence.
+3. For any feasible $d>0$, write $k=qd+t$ with $0\le t<d$. When $q\ge n(n-1)$, take $q$ copies of a $d$-decomposition. Apply the replacement to each of $t$ chosen columns of the original list and its copies. This proves every $k\ge n(n-1)d$ feasible. Substitute $d=(n-1)!$.
+
+[Repetition.lean](RotaRectangular/Repetition.lean) gives the separate rational residual criterion and the earlier denominator argument.
 
 ## Status
 
-Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified. The unrestricted conjecture remains open in this work.
+Lean verifies exact decomposition for every integer $k\ge (n-1)n!$ in every positive rank, including overlapping input bases. It also verifies the rational residual criterion with all subset tests. The proposed polynomial threshold and the additive bound remain unverified. The unrestricted conjecture remains open in this work.
 
 The manuscript has been typeset and the included checks have run. Independent review is pending. Track the supply of integer corrections through the final rounding step and check every multiplicity above the threshold.
 
