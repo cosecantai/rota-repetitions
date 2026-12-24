@@ -1,0 +1,706 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs,array,enumitem,xcolor,microtype,mathtools,graphicx,longtable,calc}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Sidhartha Mani and Pranjal Mittal},pdftitle={A bound for repeated decompositions into rainbow bases}}
+\colorlet{ink}{black}
+\colorlet{teal}{black}
+\colorlet{mist}{black!4}
+\setlist{nosep,leftmargin=1.9em,topsep=3pt}
+\providecommand{\tightlist}{}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\emergencystretch=2em
+\allowdisplaybreaks
+\raggedbottom
+\title[Repeated rainbow decompositions]{A bound for repeated decompositions into rainbow bases}
+\author{Sidhartha Mani}
+\author{Pranjal Mittal}
+\address{Coresource AI, Inc., San Francisco, CA, USA}
+\email[S. Mani]{sid@coresource.ai}
+\email[P. Mittal]{pranjal@coresource.ai}
+
+\subjclass[2020]{05B35, 05D15}
+\keywords{Rota's basis conjecture, matroids, rainbow bases, discrepancy, integral decomposition}
+\date{December 25, 2026}
+\newcommand{\ve}{\mathbf{1}}
+\newcommand{\ind}[1]{\ve_{#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\calT}{\mathcal T}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\head}[1]{\smallskip\par\noindent\textbf{#1.}\enspace}
+\begin{document}
+\begin{abstract}
+Let $n$ bases of a rank-$n$ matroid be given. Distinguish the occurrences of a shared element and replicate each occurrence $k$ times. We prove in Lean that for an absolute constant $C$ and every integer $k\ge C n^{3/2}(\log(2n))^{5/2}$, the resulting multiset partitions into $kn$ bases, each meeting every original row once. For any requested number of bases, we obtain occurrence counts within $O(\log(2n))$ of uniform. The argument reserves integer corrections and rounds a fractional decomposition. It leaves the case $k=1$ open.
+\end{abstract}
+\maketitle
+\noindent Let $B_1,\ldots,B_n$ be bases of a matroid of rank $n$. Use one distinct occurrence for each entry, including repeated elements in different rows. Write $E=\bigsqcup_i B_i$ and call a basis \emph{rainbow} if it meets each row once. For a set $S$, denote its incidence vector by $\ind{S}$.
+
+\medskip
+
+\begin{theorem}\label{thm:main}
+For every positive rank $n$, the following holds with one absolute constant $C$. For every integer
+\[
+                      k\ge C n^{3/2}(\log(2n))^{5/2},
+\]
+the vector $k\ind{E}$ is a sum of $kn$ incidence vectors of rainbow bases.
+\end{theorem}
+
+\medskip
+
+\noindent Rota's basis conjecture asks for $k=1$. Theorem~\ref{thm:main} applies to every integer above the threshold, with no divisibility condition. For arbitrary matroids, Lin \cite[Theorem 1.2]{lin} proved sufficiency of $k\ge 2n^5$. Our threshold is asymptotically smaller, although the explicit constant in Section~12 is large. Theorems~\ref{thm:quartic}--\ref{thm:quadratic} give alternative bounds with smaller constants.
+
+For vector configurations over any field, Hernandez Juan \cite[Theorem 1.3]{hernandez} proved eventual decomposability for each input. In characteristic zero Ercan \cite{ercan} proved the stronger threshold $\lceil n/2\rceil$. Our result requires no representation over a field. If two rows share an element, distinct parallel copies encode the two occurrences, so overlap itself does not distinguish the bounds.
+
+We follow Lin's strategy of reserving integral corrections before rounding a fractional decomposition. The estimates below use exchanges in at most three rows, a matching rule for sampling columns and a separate way of controlling nearly tight flats.
+
+\section{How the proof fits together}
+An error at one occurrence must be offset by another error in its row. It must also respect the ranks of components. We arrange to send each row correction to a single distinguished row. Within that row we move the remaining error along trees. A correction is an exchange of two short lists of rainbow bases of equal length.
+
+\begin{enumerate}
+\item Sections 2 and 3 develop numerical tests for the cost of reserving those lists. We also use the tests to append whole bases until the remaining fractional demand is close to uniform in a precise one-sided sense.
+\item Sections 4 and 5 construct the lists. An auxiliary row lets us use the distinguished row repeatedly without paying its total weight deficit at every step.
+\item Sections 6 and 7 represent all required correction amounts by a linear map, then sample bases to bound its Euclidean norm on a smaller convex hull.
+\item Section 8 rounds a fractional sum supported on that hull. Section 9 puts the steps together. Section 10 gives a related additive approximation for any number of columns.
+\end{enumerate}
+All constants implicit in estimates are absolute. We write $d=\lceil\log_2 n\rceil$ and $L=d+1$. In the proofs we may assume $n\ge2$. In rank one the unique occurrence is used in every column, so both the exact and additive statements hold directly.
+
+
+\section{The residual tests}
+
+Replace any overlaps by parallel copies and restrict to the occurrences. For the initial matroid with rank function $r$, every $X\subseteq E$ satisfies $|X|\le n r(X)$ by counting each row in $X$. Call equality tight. Choose a maximal chain of tight sets from $\varnothing$ to $E$. Replace the matroid by the direct sum of the successive restriction-contraction minors along the chain. Each original row is still a basis since it spans the intersection with every tight set. Any basis of the direct sum lifts to a basis of the original matroid by successively spanning the chain. Hereafter $M,r$ denote the new matroid and its rank.
+
+Each piece $C$ of the chain has $|C|=n r(C)$ and
+\[
+              s(A)=n r(A)-|A|\ge1\qquad(\varnothing\ne A\subsetneq C).
+\]
+Indeed equality in the piece would give an intermediate tight set in the chain. Each piece is connected since each of its components would itself be tight by counting the rows. There are no loops, as every element belongs to a basis.
+
+\subsection{Testing the remainder of a list}
+A list of bases has vector $z$ equal to the sum of the incidence vectors and length $D=z(E)/n$. We also allow fractional lists with real nonnegative coefficients summing to $D$. For an ordinary basis $T$ consider the tests
+\[
+   \ell_e(T)=\ind{\{e\in T\}}, \qquad
+   \ell_A(T)=\frac{D_A(T)}{s(A)},\qquad D_A(T)=r(A)-|T\cap A|,
+\]
+where $e$ ranges over all occurrences and $A$ over all proper nonempty flats of single pieces. We use $T$ also for its incidence vector when evaluating linear maps. Extend the tests linearly by $\ell_e(z)=z_e$ and $\ell_A(z)=(Dr(A)-z(A))/s(A)$. The sum of any test over the $n$ original bases is one. There are at most $n^2+(n^2+1)^n$ tests because each flat has a spanning set of size at most $n$.
+
+\begin{lemma}\label{lem:remainder}
+If $W$ is a fractional list of rainbow bases and every test on $W$ is at most $t$, then $t\ind{E}-W$ is a fractional list of rainbow bases.
+\end{lemma}
+\begin{proof}
+Write $a$ for the length of $W$. The difference $z$ has nonnegative entries and all its row sums equal $D=nt-a$. If $D=0$ we are done. Its piece sums are $Dr(C)$, and at a tested flat $Dr(A)-z(A)=s(A)(t-\ell_A(W))\ge0$. Closure gives all subset inequalities in each piece, and the direct sum gives the inequalities for all of $M$. Thus $z/D$ is in the base polytope of $M$ as well as that of the partition matroid imposing at most one element per row. By the matroid intersection theorem \cite[Ch.~41]{schrijver} the intersection is the convex hull $\PP$ of rainbow bases. The same reasoning gives $x_0=\ind E/n\in\PP$.
+\end{proof}
+
+\subsection{Fundamental supports}
+For a basis $B$ regarded as a set of slots, the support $S_B(e)$ consists of the slots $j$ where $e$ can replace $j$, using the singleton convention on $B$. This is the least subset of $B$ spanning $e$. Contracting slots outside $I\subseteq B$ replaces each support by its intersection with $I$. Any basis can be matched bijectively to supported slots of $B$. Indeed the union of the supports of any independent subset spans that subset, giving Hall's inequalities.
+
+
+\section{Prices and the removal of one basis}
+
+The next estimate applies to any fractional list $z=\sum_T\lambda_T\ind T$ of ordinary bases of length $D>0$ with $\min_e z_e=h>0$. Set $\sigma(A)=Dr(A)-z(A)$ for every flat. For a basis $T$ put
+\[
+ H_z(T)=\max\left(\{1/z_e:e\in T\}\cup
+       \{D_A(T)/\sigma(A): A\text{ a flat},\ \sigma(A)>0\}\right).
+\]
+\begin{lemma}\label{lem:price}
+There is a linear combination $G$ of element counts and flat deficits with nonnegative coefficients such that
+\[
+ H_z(T)\le\max(1/h,2n/D)+2G(T)
+ \quad\text{for all bases }T,\qquad
+ \sum_T\lambda_T G(T)\le 2n .
+\]
+\end{lemma}
+\begin{proof}
+Fix a reference basis $B$ of positive coefficient. Match each support basis to $B$ as in Section 2. For each $e$, average its assigned slot with weights $\lambda_T/z_e$ over the bases containing $e$. The resulting probabilities $p_{ej}$ are supported on $S_B(e)$ and satisfy
+\[
+                 \sum_j p_{ej}=1,\qquad \sum_e z_e p_{ej}=D .
+\]
+For a flat $A$ spanned by $S=A\cap B$, with $\sigma(A)>0$, put
+\[
+ q_A(e)=\sum_{j\in S}p_{ej}-\ind{\{e\in A\}},\qquad
+ v_T(j)=1-\sum_{e\in T}p_{ej}.
+\]
+The $q_A(e)$ are nonnegative because each element in $A$ has all its support in $S$. Their $z$-weighted sum is $\sigma(A)$. For any basis $T$ we have
+\begin{equation}\label{eq:price}
+ \frac{D_A(T)}{\sigma(A)}
+   =\left\langle\frac{\ind S}{\sigma(A)},v_T\right\rangle
+      + \frac{\sum_{e\in T}q_A(e)}{\sigma(A)} .
+\end{equation}
+The final term is between zero and $1/h$.
+
+From the vectors $\ind S/\sigma(A)$ choose a basis of their linear span of maximum absolute determinant in fixed coordinates on that span. Take no vectors for an empty family. By Cramer's rule every vector in the family has expansion coefficients of absolute value at most one. For each of the at most $n$ chosen flats, include
+\[
+                 \frac{D_A(T)+\sum_{e\in T} q_A(e)}{\sigma(A)}
+\]
+as a summand of $G_B(T)$. It bounds the absolute inner product in \eqref{eq:price} for that flat and has $\lambda$-weighted sum two. Thus every ratio for a flat spanned in $B$ is at most $1/h+G_B(T)$.
+
+Take $G=\E_B G_B$ with $B$ sampled according to $\lambda_B/D$. A flat with $0<\sigma(A)<D/2$ is spanned in $B$ with probability greater than half since otherwise its expected integer deficit would be at least $1/2$. Average the last bound conditionally on spanning, using nonnegativity. For $\sigma(A)\ge D/2$ the ratio is at most $2n/D$. This proves both assertions.
+\end{proof}
+
+
+\subsection{Two uses of the estimate}
+First apply Lemma~\ref{lem:price} to $z=\ind E$, using the $n$ original bases with unit coefficients. Fix $g=G/n$. Then
+\begin{equation}\label{eq:g}
+   \sum_i g(B_i)\le2,\qquad
+   \max_\ell \ell(T)\le2+2ng(T)
+\end{equation}
+for every ordinary basis. Each element count and every flat deficit is nonnegative on all bases. Thus $g$ is nonnegative and affine in incidence vectors.
+
+Second, for a fractional list of rainbow bases of length $D\ge16n$ with every occurrence weight at least 16, sample $T$ proportionally to the coefficients. Lemma~\ref{lem:price} gives
+\[
+  \E H_z(T)\le\max(1/h,2n/D)+4n/D\le3/8 .
+\]
+With probability at least half, $H_z(T)\le1$. Such a basis can be removed in full. Indeed $z-\ind T$ remains nonnegative with row sums $D-1$, and all rank inequalities hold by the definition of $H_z$. Zero-slack flats have zero deficit on the entire support. Matroid intersection gives another fractional list. Conditioning on the acceptable choices makes the chance of removing any fixed $e$ at most $2z_e/D$.
+
+\begin{lemma}\label{lem:fill}
+There is an absolute constant $C_1$ such that any fractional rainbow list of length $D=nm$ with every coordinate at least $m/2$ and $m\ge C_1 L$ admits removal of an integral rainbow list of length at least $3D/4$, leaving a fractional rainbow list.
+\end{lemma}
+\begin{proof}
+Use 24 batches. In a batch of starting length $D_0$ perform $\lceil D_0/16\rceil$ of the conditioned removals just described, recalculating a fractional decomposition at each step. We can keep every coordinate at least half its value at the start of the batch. To prove this, let $a_e$ denote the initial value in that batch, and stop if any coordinate falls below $a_e/2$. Set all later deletion indicators in that batch to zero.
+
+As long as preceding batches succeeded, we have $D_0\ge(7/8)^{24}D$ and, before any attempted step, every coordinate is at least $m/2^{26}$. We take $C_1$ large enough to ensure the lower bounds of the preceding paragraph. There are at most $D_0/8$ attempts in a batch, each deleting $e$ with conditional probability at most $16a_e/(7D_0)$. For the deletion count $Y_e$, iterating the conditional exponential moment of each indicator gives
+\[
+          \E \exp(tY_e)\le \exp\big((2a_e/7)(\exp(t)-1)\big),\qquad t>0 .
+\]
+Taking $t=\log(7/4)$ yields $\Pr(Y_e>a_e/2)\le \exp(-c a_e)$ with $c=\tfrac12\log(7/4)-3/14>0$. Enlarge $C_1$ so that the sum of these bounds over $n^2$ occurrences is less than one. Choose a successful batch. Its final length is between $7D_0/8$ and $15D_0/16$. Repeat, using $(15/16)^{24}<1/4$.
+\end{proof}
+
+\head{Iteration}
+Start from any integral rainbow list $V$ with all tests at most $P$. For the current list $W$ write $u=|W|/n$ and $\Delta=\max_\ell\ell(W)-u\ge0$ by averaging one row. Whenever $\Delta>C_1 L$, apply Lemmas~\ref{lem:remainder} and~\ref{lem:fill} to $(u+2\Delta)\ind E-W$, of length $2n\Delta$ and minimum coordinate at least $\Delta$. Append the removed list to $W$. Its new mean rises by between $3\Delta/2$ and $2\Delta$. The maximum test is at most $u+2\Delta$ since the residue is a fractional list. Thus $\Delta$ at least halves. Summing the increases, we obtain $W$ extending $V$ with
+\begin{equation}\label{eq:iteration}
+                         u\le5P,\qquad \Delta\le C_1 L .
+\end{equation}
+
+
+\section{An identity on three rows}
+
+We give a local statement and then control its cost. Label the slots of a rainbow reference basis $R=\{r_i\in B_i\}$ by the row indices. Write $\delta_e$ for a unit vector and $U_e=\delta_e-\delta_{r_i}$ for $e\in B_i$. The support $S(e)$ is relative to $R$. A \emph{signed list} is a difference of two lists of rainbow bases of the same length. Its size counts bases on both sides. We say two vectors agree modulo local changes when their difference is an integer sum of $\ind T-\ind R$ with $T$ differing from $R$ in at most three rows.
+
+\subsection{The calculation in rank at most three}
+Work first in rank $a\le3$ with $a$ rows and the reference basis. Assume each row hits every slot, meaning it contains an element supported there, possibly with other support as well. The rows need not all span.
+
+\head{A common target}
+For fixed $i,j$ all $U_e$ with $e\in B_i$ and $j\in S(e)$ agree modulo local changes. Write their common value $a_{ij}$, so $a_{ii}=0$ by single replacements. For $i\ne j$ contract the reference outside $\{i,j\}$. An entry in row $i$ supporting both slots can replace $r_i$ alone. An entry $e$ hitting $j$ but missing $i$ is parallel to $r_j$ in this contraction. With any fixed $y$ in row $j$ hitting $i$, the pair $e,y$ works and $U_e=-U_y$ in the quotient. If both types occur in row $i$, let $x$ be of the first type. If $x,y$ are independent then $U_y=-U_x=0$. Otherwise $y$ is parallel to $x$ and can replace $r_j$ alone, also giving zero.
+
+\head{Two slots}
+We have $a_{ij}=-a_{ji}$. Take entries in the two rows hitting the opposite slots. If independent in the two-slot contraction, use the two replacements. If parallel, both hit both slots and both give single replacements.
+
+\head{Three slots}
+Suppose the distinct slots are $i,j,p$, and rows $j,p$ span. For any prescribed $e$ in row $i$ hitting $j$ we have
+\begin{equation}\label{eq:triangle}
+                     U_e=a_{ip}-a_{jp}\quad\text{modulo local changes}.
+\end{equation}
+In row $j$ partition the slots by the equivalence relation generated by lying together in the support of an entry of that row. Take the class containing $p$ and all nonloops of the row supported in that class. Their span contains $r_p$. Indeed each class has rank at most its size, and the row spans, so each class has full rank on its own slots. Every one of the chosen entries has value $a_{jp}$ by the common-target calculation along that class. In row $p$ do the same for the class containing $i$, obtaining entries of value $a_{pi}$ spanning $r_i$.
+
+The triple $e,r_p,r_i$ is independent. After contracting $e$ the two chosen families therefore each have positive rank and their union has rank at least two. Pick an independent pair, one from each. With $e$ the replacements give $U_e+a_{jp}+a_{pi}=0$, proving \eqref{eq:triangle}. When indices coincide, the same identity follows from the one- and two-slot calculations.
+
+These identities give signed lists of absolutely bounded size on bounded ground sets. Indeed the quotient uses the integer subgroup of differences, and only finitely many labelled matroids, choices of entries and reference bases occur at a fixed size. A negative copy of $\ind T-\ind R$ just interchanges the two bases.
+
+
+\subsection{A weighted form of the identity}
+
+Suppose $R$ maximizes an element weight $w$ among ordinary bases. Write $w(T)=\sum_{e\in T}w_e$ and $d_i=w(R)-w(B_i)\ge0$. For each row match its elements bijectively to supported slots of $R$, writing $e_{ij}$ for the entry assigned slot $j$. Then $e_{ii}=r_i$, and
+\[
+    \gamma(e,j)=w_{r_j}-w_e\ge0\quad(j\in S(e)),\qquad
+    \sum_j \gamma(e_{ij},j)=d_i .
+\]
+We allow an entry to be used with a supported target different from its assigned one.
+
+\begin{lemma}\label{lem:weighted}
+For any $e\in B_i$, any $j\in S(e)$, and any slot $p$, the vector
+\begin{equation}\label{eq:weight-id}
+                         U_e-U_{e_{ip}}+U_{e_{jp}}
+\end{equation}
+is a signed list of absolutely bounded size. Every participating basis $T$ differs from $R$ in at most three rows and satisfies
+\[
+      w(R)-w(T)\le9\delta,\qquad
+      \delta=\gamma(e,j)+\gamma(e_{ip},p)+d_j+d_p .
+\]
+\end{lemma}
+\begin{proof}
+Keep just the slots $I=\{i,j,p\}$ with repetitions suppressed, contract the reference slots outside $I$, and keep the same rows as the slots. Write $a=|I|\le3$. The restricted reference $R_I$ is optimal in the contraction. In rows $j,p$ keep a maximum-weight projected basis $H_b$ of that row, $b\in\{j,p\}$. Such bases exist since each original row spans.
+
+We verify $w(H_b)\ge w(R_I)-d_b$. Shift all weights by a common constant to be nonnegative. For any upper level set $F$ of the weights in $M$, $R\cap F$ spans $F$ by greedy optimality. In the contraction $F$ has rank $|R_I\cap F|$, and $H_b\cap F$ has the projected rank of $B_b\cap F$. By submodularity the rank difference between $F$ and $B_b\cap F$ cannot increase on contraction. Hence
+\[
+              |R_I\cap F|-|H_b\cap F|\le |R\cap F|-|B_b\cap F| .
+\]
+Integration over the level gives the assertion. Match each $H_b$ to the projected reference by support. Each gap is nonnegative and at most $d_b$.
+
+Keep also the reference entries, $e$, $e_{ip}$ and $e_{jp}$, with targets given by their own slots or the displayed indices $j,p,p$ respectively. Every designated target in this small instance has gap at most $\delta$. Sort $I$ by decreasing reference weight, separating blocks at consecutive gaps strictly greater than $\delta$. All targets of any one retained entry are in a single block, and the entry has no support in any later block by optimality.
+
+Pass to the direct sum of the successive minors along the spans of the block prefixes. Each retained entry lies in its target block, with support restricted to that block, so still hits its target. Each $H_b$ remains a basis since its entries matched to a prefix form an independent set spanning the prefix. Row $i$ hits all slots using $r_i,e,e_{ip}$. Thus \eqref{eq:triangle} and its smaller cases apply. The instance has at most $2a+a+3$ entries. Every resulting basis lifts to the original matroid by restoring unchanged slots. The reference range within a block is at most $(a-1)\delta$ and each selected entry lies at most $\delta$ below its target. The total loss is at most $a^2\delta$.
+\end{proof}
+
+
+\section{Paying for corrections}
+
+Fix one final row $h$. In each other row choose a centre $a_i$ by first constructing a rainbow basis $A_*=\{a_i\}$ whose complement is a union of $n-1$ ordinary bases. Start with the first original row as current basis. In turn, symmetrically exchange an original member of row one still in the current basis with some member of the next untouched row. Such an exchange exists by the fundamental circuit argument. The final current basis works. This construction takes place in the reduced matroid.
+
+\begin{lemma}\label{lem:direct}
+There is a signed list for every $i\ne h$ and $e\in B_i-\{a_i\}$ with incidence difference
+\begin{equation}\label{eq:direct}
+                \delta_e-\delta_{a_i}-q_{ie},
+   \qquad q_{ie}=\delta_f-\delta_{f'}\quad(f,f'\in B_h).
+\end{equation}
+The two entries of $q_{ie}$ may coincide. Counting both sides of all the lists, the total on each test is $O(nL)$.
+\end{lemma}
+\begin{proof}
+Let $\pi$ be any convex combination of the tests, and put $b=\pi+g$ using \eqref{eq:g}. The sum of $b$ on the original rows is at most three. Take a minimum-$b$ rainbow basis $R$. Then $b(R)\le3/n$ since $x_0\in\PP$. Each test on $R$ is at most eight by \eqref{eq:g}, so on any basis within three replacements it is at most eleven.
+
+\head{Adjusted weights}
+Write $b(T)=b_0-w^0(T)$ on bases. Maximize $w^0$ on the ordinary base polytope subject to the row equations $x(B_i)=1$. Matroid intersection gives optimum $w^0(R)$. By finite linear programming duality, subtracting the dual row multipliers from the element weights makes $R$ optimal on the entire ordinary base polytope. Explicitly, the primal has one coefficient per ordinary basis, their sum one and the stated row equations. The dual bounds every adjusted basis weight and is tight at $R$ by complementary slackness. With the resulting $w$,
+\[
+ b(T)=b(R)+w(R)-w(T)\quad(T\text{ rainbow}),\qquad
+ \sum_i d_i=\sum_i b(B_i)-n b(R)\le3 .
+\]
+Row shifts cancel in the sum. The decomposition of the complement of $A_*$ yields $w(R)-w(A_*)\le\sum_i d_i$ by ordinary optimality.
+
+\head{The shared slot}
+Use the matchings and gaps from Section 4. Write $t(e)$ for the target of $e$ in its row matching. Separately match $A_*$ by support to the slots of $R$, with target $s_i$ for $a_i$. Thus $\eta_i=\gamma(a_i,s_i)$ satisfies $\sum_i\eta_i\le3$ and the $s_i$ are distinct. Put $u_j=e_{hj}$ and $\beta_j=\gamma(u_j,j)$. Choose a common slot $p$ minimizing $d_p+\beta_p$, so $d_p+\beta_p\le6/n$.
+
+For $j=t(e)$ subtract Lemma~\ref{lem:weighted} for $u_j$ from the same lemma for $e$, with common target $j$ and helper slot $p$. The terms $U_{e_{jp}}$ cancel, giving
+\[
+                     U_e-U_{u_j}-U_{e_{ip}}+U_{u_p}.
+\]
+Repeat with $a_i$ and $u_{s_i}$ at target $s_i$ and subtract. Both helper terms cancel. This gives \eqref{eq:direct} with $q_{ie}=\delta_{u_{t(e)}}-\delta_{u_{s_i}}$.
+
+
+\head{Total cost}
+All four lists have bounded size. By Lemma~\ref{lem:weighted}, $b(R)\le3/n$, and $\pi\le b$, the total $\pi$-cost for this edge is at most an absolute constant times
+\[
+               n^{-1}+d_i+\eta_i+d_{t(e)}+d_{s_i}
+                         +\beta_{t(e)}+\beta_{s_i}.
+\]
+In particular $d_h$ is not charged to every edge. We use $\gamma(e,t(e))\le d_i$, $\gamma(e_{ip},p)\le d_i$ and $d_p+\beta_p\le6/n$. The bound sums to $O(n)$ over all edges. Indeed $\sum d_i,\sum\eta_i,\sum\beta_j\le3$, the $s_i$ are distinct and $e\mapsto t(e)$ is bijective on each row.
+
+\head{Choosing the lists once}
+Consider for each edge all signed lists of size at most a fixed absolute $K$ with property \eqref{eq:direct} and with every participating basis having all tests at most eleven. Take $K$ large enough for the construction above. These finite families are independent of $\pi$. For every distribution on tests, some collection of lists has expected total cost at most $C_2 n$. Finite minimax gives a distribution on collections whose expected total load is at most $C_2 n$ on every test.
+
+Draw one list for each edge independently using these marginals. On any test its total load $Z$ is a sum of independent variables in $[0,11K]$ with mean sum at most $C_2 n$. Since $\exp(x)\le1+2x$ for $0\le x\le1$,
+\[
+             \E\exp(Z/(11K))\le\exp(2C_2 n/(11K)).
+\]
+Markov's inequality followed by a union bound over at most $n^2+(n^2+1)^n$ tests gives $Z\le C_3 n L$ simultaneously for a sufficiently large constant $C_3$. Fix such a choice. The final pairs need not come from one matching.
+\end{proof}
+
+\subsection{The final row}
+
+Choose a rainbow basis $R$ with $g(R)\le2/n$ by averaging and match $B_h$ to its slots, writing $u_j=e_{hj}$. All slots of any one piece are connected by pairs $j,l$ lying together in the support of some occurrence $x$. Indeed a fundamental circuit connects the slots in each support to the element. Conversely each resulting class spans the elements supported there and has their full rank, and those ranks add to $n$. Thus the classes give exactly the components.
+
+On the slots of each piece take a spanning tree using such pairs. Identify the slots with the corresponding entries of $B_h$. A signed list of bounded size realizes $\delta_{u_j}-\delta_{u_l}$ on every tree edge. To verify it, apply Lemma~\ref{lem:weighted} with zero weights and an arbitrary common helper slot $p$. Use $x$ and $u_j$ with target $j$, then $x$ and $u_l$ with target $l$. The same subtraction as before cancels the two copies of $U_x$ and the helper terms, giving the desired difference up to sign.
+
+Every participating basis has tests at most eleven by \eqref{eq:g} and the three-replacement bound. There are fewer than $n$ tree edges. Thus the total on any test of these additional lists is $O(n)$.
+
+
+\section{A linear map for the corrections}
+
+Fix the lists of Section 5 before choosing the multiplicities to reserve. For a real vector $y$ on occurrences define a vector on the final row by
+\[
+                  y^*=y|_{B_h}+\sum_{i\ne h}\sum_{e\in B_i-\{a_i\}} y_e q_{ie}.
+\]
+If $y$ has zero row sums, applying the signed lists \eqref{eq:direct} with coefficients $y_e$ leaves demand $y^*$ on the last row alone. If also $y$ has zero sum in every piece, $y^*$ sums to zero on each final tree since the signed lists preserve these piece sums.
+
+Root each tree arbitrarily. On the edge from a parent to its child use the coefficient equal to the sum of $y^*$ on the child's descendant subtree including the child. Orient the signed list to add one at the child and subtract one at the parent. These coefficients realize $y^*$, by cancellation at each vertex including the root.
+
+List every tree in preorder and pad the list with zeros to length $2^d$. The dyadic intervals of that list are the nodes of the recursion that halves it down to singletons. A position belongs to $L$ intervals. A subtree is a contiguous interval, hence the union of at most $2L$ disjoint dyadic intervals. Indeed at each scale only the two boundary blocks can be partially covered.
+
+Define a linear map $F$ on all real vectors $y$ by recording
+\begin{enumerate}
+ \item each $y_e$ for $i\ne h$ and $e\in B_i-\{a_i\}$,
+ \item the sums of $y^*$ on all dyadic intervals of the final trees.
+\end{enumerate}
+There are at most $5n^2$ coordinates since each tree needs fewer than $4n$ intervals. Each unit vector $\delta_e$ contributes at most one in the first group and at most a signed pair of point contributions in the second. With $v_e=F(\delta_e)$ we have
+\begin{equation}\label{eq:norm}
+                 \norm{v_e}_2\le 3\sqrt L=:A .
+\end{equation}
+
+\begin{lemma}\label{lem:reserve}
+For any $H\ge1$ there is an integral list $V$ of rainbow bases with maximum test at most $C_4 n L H$ such that $V+y$ is an integral rainbow list whenever $y$ is integral, has zero row and piece sums, and $\norm{F(y)}_\infty\le H$.
+\end{lemma}
+\begin{proof}
+Include $\lceil H\rceil$ copies of both sides of every list in Lemma~\ref{lem:direct}. Include $\lceil 2LH\rceil$ copies of both sides of each tree adjustment. The total test bound follows from $O(nL)$ and $O(n)$ respectively in Section 5. Every required coefficient is integral and within the indicated bound by the dyadic decomposition. For a positive coefficient replace that many reserved copies of the negative side by its positive partner. For a negative coefficient reverse the exchange. The stocks for different adjustments are disjoint as lists, even if equal bases occur in both. Their total change is exactly $y$ with no change in length.
+\end{proof}
+
+\noindent The next step avoids the triangle inequality over all $n$ entries of a rainbow basis. That inequality alone would allow norm $nA$ and a more costly reserve.
+
+
+\section{Sampling bases by matching}
+
+For vectors $v_e$ with norm at most $A>0$, write $V(T)=\sum_{e\in T}v_e$ in this section only, and $v_0=\sum_{e\in E}v_e/n$. Consider a walk starting with the $n$ live bases $B_i$. After choosing an independent set $S$ of size $n-a$ there are $a$ unvisited rows, each with a live basis of size $a$ in $M/S$.
+
+Visit the next row in a fixed order. Before sampling from it, match its live basis bijectively to each other live basis by fundamental support. Select a uniform element $e$ of the current basis, delete its matched member in each future row and contract $e$. This preserves the live basis property. Each future row loses a uniformly random member, conditional on the whole history. By backward induction its eventually chosen entry is uniform over its present live basis. Thus the result $Y$ is rainbow, with $\E\ind Y=x_0$. Deterministic matching rules give $n!$ distinct equiprobable outcomes.
+
+The conditional expectation of $V(Y)$ consists of the entries already chosen and the mean of each unvisited live basis. Each step changes it by at most $4A$. The current row pays at most $2A$. Each of $a-1$ future means changes by at most $2A/(a-1)$ for $a>1$. Let $Z_t$ be this martingale minus its initial value. Use
+\[
+                    \phi(z)=\sqrt{\norm z_2^2+nA^2}.
+\]
+Its gradient has norm at most one and its Hessian operator norm is at most $1/(\sqrt n A)$. Taylor's inequality gives
+\[
+ \phi(Z_t)-\phi(Z_{t-1})\le
+     \langle\nabla\phi(Z_{t-1}),Z_t-Z_{t-1}\rangle+8A/\sqrt n .
+\]
+The inner products are martingale differences bounded by $4A$. Applying Azuma's inequality over at most $n$ steps gives
+\begin{equation}\label{eq:tail}
+    \Pr(\norm{Z_{\rm final}}_2>(9\sqrt n+x)A)\le \exp(-x^2/(32n))\qquad(x>0).
+\end{equation}
+This estimate also holds with fewer rows when beginning the walk in a contraction with live bases, using its initial conditional mean.
+
+\subsection{Prescribing one entry of a given rainbow basis}
+For any rainbow basis $T=\{t_i\in B_i\}$ pick a uniformly random row $j$ and prescribe $t_j$. For each $i\ne j$ we need a live basis after contracting $t_j$. Precompute, for every $i$, a matching by support in $M/t_i$ from $T-t_i$ to $B_i-t_i$. Delete from $B_i$ the element matched to $t_j$. The other $n-1$ members, including $t_i$, form a basis of $M/t_j$. Indeed the matched replacement is a basis in $M/t_i$, so restoring $t_i$ and contracting $t_j$ works.
+
+Complete by the live-basis walk. Conditional on $i\ne j$, the deleted entry of row $i$ is uniform in $B_i-t_i$. The probability of choosing $t_i$ is $2/n$, and that of each other entry in the row is $(n-2)/(n(n-1))$. Consequently
+\begin{equation}\label{eq:bias}
+ \E\ind Y=(1-\alpha)x_0+\alpha\ind T,\qquad \alpha=1/(n-1).
+\end{equation}
+Conditional on the prescribed row, the mean vector differs from $v_0$ by at most $4A$ by the same row-mean estimate as above.
+
+
+\subsection{A smaller convex hull}
+\begin{lemma}\label{lem:small}
+With $\theta=1/(2(n-1))$, write $\calT$ for the rainbow bases $T$ satisfying $\norm{F(\ind T-x_0)}_2\le C_5\sqrt n\,L$. For an absolute choice of $C_5$,
+\[
+           (1-\theta)x_0+\theta\PP\ \subseteq\
+                         \conv\{\ind T:T\in\calT\}.
+\]
+\end{lemma}
+\begin{proof}
+Use $v_e=F(\delta_e)$ and $A=3\sqrt L$ from \eqref{eq:norm}. Take $x=8\sqrt{n\log(2n)}$ in \eqref{eq:tail} after the prescribed choice. Including the possible $4A$ shift of the conditional mean shows that the walk in \eqref{eq:bias} has $\Pr(Y\notin\calT)\le (2n)^{-2}\le\theta$ for a sufficiently large $C_5$.
+
+Given a linear functional $w$, choose a rainbow basis $T$ maximizing $w(\ind T)-w(x_0)$ and write $D$ for that maximum. We have $D\ge0$ since $x_0\in\PP$. The biased walk toward $T$ has expected difference $2\theta D$. The expectation contributed by the exceptional event is at most $\theta D$. Hence some outcome in $\calT$ has difference at least $\theta D$, including when $D=0$. This compares all support functions and proves the inclusion.
+\end{proof}
+
+\section{Rounding within the smaller hull}
+
+We use the Gram--Schmidt walk \cite[Theorem 1.3]{gsw} in the following form. Given any finite list of Euclidean vectors $u_i$ of norms at most one, there are random signs $\varepsilon_i$ with
+\begin{equation}\label{eq:gs}
+      \E\exp\left\langle z,\sum_i\varepsilon_i u_i\right\rangle
+                    \le\exp(20\norm z_2^2)
+\end{equation}
+for every $z$. This uses initial colouring zero. Multiplying all signs by a common independent fair sign preserves the bound and ensures each sign has mean zero. In at most $5n^2$ coordinates the exponential tail estimate in each coordinate and a union bound give a signing of infinity norm at most $C_6\sqrt L$.
+
+\begin{lemma}\label{lem:round}
+If $z$ is a fractional list on $\calT$ of integer length $D$, there is an integral list $z'$ of the same length with $\norm{F(z-z')}_\infty\le C_7\sqrt n\,L^{3/2}$.
+\end{lemma}
+\begin{proof}
+For dyadic coefficients, at denominator $2^b$ pair up all odd numerators. There are evenly many since the length is integral. In each pair raise one numerator by one and lower the other by one. The change under $F$ is a signed sum of $2^{-b}F(\ind T-\ind{T'})$ over the pairs. Before scaling by $2^{-b}$ these vectors have norm at most $2C_5\sqrt n\,L$ by the definition of $\calT$. Use the signing bound from \eqref{eq:gs} after rescaling. The coefficients remain nonnegative with unchanged sum. Halve the denominator and repeat. The geometric series gives the estimate.
+
+For real coefficients approximate by nonnegative dyadics preserving the exact sum. Take floors at a common denominator and distribute the remaining units. There are finitely many possible integral lists of length $D$ up to order. A constant subsequence of the rounded results suffices.
+\end{proof}
+
+
+\section{Completion of the repeated decomposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the correction lists, their trees and $F$ as in Sections 5 and 6. Choose
+\[
+             H=\max(1,C_7\sqrt n\,L^{3/2}),\qquad P=C_4 n L H .
+\]
+Take the reserve $V$ from Lemma~\ref{lem:reserve}. Start the iteration following Lemma~\ref{lem:fill} from $V$. It gives an integral list $W=V+U$ by appending a list $U$ and satisfies \eqref{eq:iteration}.
+
+For an integer $k\ge6P+C_1 L/\theta$, let
+\[
+          z=k\ind E-W,\qquad D=n(k-u)=nk-|W|.
+\]
+Then $D$ is a positive integer and $z$ is integral. The definition of $\Delta$ gives
+\[
+    \max_\ell\ell(W)=u+\Delta\le u+\theta(k-u)=k-(1-\theta)D/n.
+\]
+By Lemma~\ref{lem:remainder}, the vector $z-(1-\theta)D x_0$ is a fractional rainbow list of length $\theta D$. Dividing by $D$ puts $z/D$ in the smaller hull of Lemma~\ref{lem:small}. Thus $z$ admits a fractional list on $\calT$ of length $D$.
+
+Round it by Lemma~\ref{lem:round} to $z'$. Then $y=z-z'$ is integral, has zero row and piece sums, and satisfies $\norm{F(y)}_\infty\le H$. Lemma~\ref{lem:reserve} gives an integral list with sum $V+y$. Adjoin the integral lists $U$ and $z'$. The total is
+\[
+                      (V+y)+U+z'=W+z=k\ind E.
+\]
+All columns are rainbow bases of the reduced matroid and lift to bases of the original matroid. Finally $6P+C_1 L/\theta=O(n^{3/2}L^{5/2})$, as asserted.
+\end{proof}
+
+\section*{Where the copies are used}
+
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{.57\linewidth}p{.38\linewidth}@{}}
+\toprule
+Quantity & Order of upper bound\\
+\midrule
+Maximum test over all direct lists & $nL$\\
+Maximum test over all final tree lists & $n$\\
+Euclidean norm on the smaller hull, after centring & $\sqrt n\,L$\\
+Copies of each direct list & $\sqrt n\,L^{3/2}$\\
+Copies of each tree list & $\sqrt n\,L^{5/2}$\\
+Maximum test of the reserve & $n^{3/2}L^{5/2}$\\
+Additional threshold from the residual excess & $nL$\\
+\bottomrule
+\end{tabular*}
+
+\medskip
+\noindent The main cost comes from holding both signs of many possible corrections in advance. Even if the rounding step had constant error, this construction would still allocate a list to each of about $n^2$ individual corrections. A one-copy proof would have to overcome that issue. In particular an integer difference of two positive decompositions is only a signed decomposition.
+
+The constants include a finite bound for the local calculations. The proof gives an existence statement and does not specify a practical threshold.
+
+
+\section{An additive bound for any number of columns}
+
+\begin{theorem}\label{thm:additive}
+Put $x_0=\ind E/n$ and $L=1+\lceil\log_2 n\rceil$. For every positive integer $N$, there is a joint distribution on $N$ rainbow bases with total occurrence vector $X$ satisfying
+\[
+ \E X=Nx_0,\qquad
+ \E\exp\langle z,X-Nx_0\rangle\le\exp(360L\norm z_2^2)
+ \quad\text{for all }z\in\R^E.
+\]
+In particular some choice gives every occurrence count within $363L$ of $N/n$, independently of $N$.
+\end{theorem}
+
+\begin{proof}
+First, for vectors $u_i$ of norm at most one and any $0\le r\le1$, we use the Gram--Schmidt walk \cite[Theorem 1.3]{gsw} with initial colouring $2r-1$. In zero-one coordinates it gives choices $Y_i$ of mean $r$ with
+\[
+   \E\exp\left\langle z,\sum_i(Y_i-r)u_i\right\rangle
+       \le \exp(5\norm z_2^2).
+\]
+The formal proof establishes this estimate directly, including the marginal means.
+
+Suppose each group offers $a$ unit-ball vectors. We can choose one per group jointly with uniform marginals and centered exponential bound $\exp(45\norm z_2^2)$ for their sum. Induct on $a$, starting with $a=1$. Split each group into halves of proportions $r,s$ as equal as possible. Apply induction independently to the two families, yielding pairs $x_i,y_i$. Choose $x_i$ when $Y_i=1$ and $y_i$ otherwise, applying the walk conditionally to $(x_i-y_i)/2$. This preserves uniformity. The conditional fluctuation costs $20\norm z_2^2$ in the log moment. By independence the conditional mean costs at most $45(r^2+s^2)\norm z_2^2$. Since $r,s\in[1/3,2/3]$, the sum of the two coefficients is at most $45$.
+
+Run $N$ matching walks from Section~7 in the same row order. Track the sum $P$ of chosen unit vectors and the uniform means of all remaining live rows. Initially $P=Nx_0$ and finally $P=X$. When $a\ge2$ rows remain, offer the following vector for each current choice $e$ in a column. Its current block is $\delta_e/2$. Each later block is $-\delta_{f_i(e)}/(2\sqrt{a-1})$, where $f_i(e)$ is the matched deletion. Its squared norm is $1/2$. Test these blocks against $2z_{\rm cur}$ and $2z_i/\sqrt{a-1}$ respectively. Because each deletion map is bijective, centering the resulting scalar gives exactly the tested change of $P$ in that column. The conditional log moment for the simultaneous change is therefore at most
+\[
+ 180\left(\norm{z_{\rm cur}}_2^2+
+                \frac{\sum_{i\ {\rm later}}\norm{z_i}_2^2}{a-1}\right).
+\]
+The last row is deterministic. Each row pays once as current and at most $H_{n-1}$ as a later row. Since $1+H_{n-1}\le2L$, iteration gives the moment bound. The expected sum of both exponential tails over the $n^2$ coordinates is at most $2n^2\exp(360L)\le\exp(363L)$. An outcome no larger than this mean proves the claim.
+\end{proof}
+
+\subsection*{The signing estimate in the formal proof}
+Here are details of the two-point potential used to verify the walk estimate. For context on exact exponential moments for the Gram--Schmidt walk, see also Harshaw et al.~\cite{hssz}. Start from coordinates $x_i\in[0,1]$. While there are fractional coordinates, choose a fractional pivot $p$ and retain it until it reaches an endpoint. Let $U$ be the span of all other fractional vectors, $P_U$ its orthogonal projection and $w=u_p-P_U u_p$. Use a direction whose pivot coefficient is one and whose vector sum is $w$. This is possible by expanding $P_Uu_p$ in the other vectors. Move to one of the two endpoints of the feasible interval with probabilities chosen to preserve the mean. Each move fixes at least one coordinate.
+
+For a fixed test $z$, put $a=\norm w_2^2$, $b=\langle w,z\rangle$ and
+\[
+ G(x,b)=\log(1-x+xe^b)-xb,\qquad
+ Q(x,a,b)=G(x,b)+(1-a)b^2 .
+\]
+Our remaining log-moment bound is $5\norm{P_Uz}_2^2+Q(x_p,a,b)$. With $U$ held fixed, $\exp(xb+Q(x,a,b))$ is affine in $x$. Thus the exponential of the accumulated tested change plus this remaining bound preserves its conditional mean during the move.
+
+When $U$ shrinks to $U'$, write $h=\norm{(P_U-P_{U'})u_p}_2^2$, $k=\norm{(P_U-P_{U'})z}_2^2$. Then $a$ increases to $a+h\le1$ and $b$ changes by $d$ with $d^2\le hk$. Differentiation gives $|\partial_b G(x,b)|\le |b|$ since the derivative vanishes at zero and the second derivative is a Bernoulli variance. Therefore
+\[
+ Q(x,a+h,b+d)-Q(x,a,b)
+ \le 3|bd|+2d^2-hb^2\le5k .
+\]
+The last inequality follows by completing the square, with $d=0$ if $h=0$. This cost is covered by the drop in the projection term. When the pivot freezes its $Q$ is nonnegative and can be discarded. The next pivot starts in the old span, so the same inequality starting at $a=b=0$ pays for the new pivot. Initially use the whole space as the old span. The remaining bound starts at most $5\norm z_2^2$ and ends at zero, proving the estimate.
+
+\small
+
+\section*{A verified quartic threshold}
+\begin{theorem}\label{thm:quartic}
+For every rank $n\ge1$ and integer $k\ge1080n^4$, the vector $k\ind E$ is a sum of $kn$ incidence vectors of rainbow bases.
+\end{theorem}
+\begin{proof}
+Work in the occurrence matroid. Split at tight sets as in Section~2 until every tight set meets every rainbow basis in its rank. Indeed a split at a tight set $A$ replaces $r(X)$ by
+$r(X\cap A)+r(X\cup A)-r(A)$. This rank never increases and preserves all row bases. If a rainbow basis met $A$ in fewer than $r(A)$ elements, its rank would strictly decrease. The sum of the ranks of all subsets thus bounds the number of necessary splits.
+
+\head{Short trades}
+Fix a rainbow basis $R=\{r_i\}$ by the matching walk. A trade of size $b$ is the difference of the incidence sums of two lists of equal length at most $b$. Write $u(x)=\delta_x-\delta_{r_i}$ for $x$ in row $i$. Say $x$ hits $j$ if $r_j$ is in its fundamental support relative to $R$. Match each row bijectively to supported slots and denote the entry matched to $j$ in row $i$ by $x_{ij}$. In particular $x_{ii}=r_i$.
+
+When $x,y$ in rows $i,j$ hit $j,i$, respectively, $u(x)+u(y)$ is a trade of size two by the pair argument below. Thus two entries of one row hitting a common slot differ by a trade of size four, using the same reverse entry in both pairs. We claim that for distinct $i,j,l$ and entries $x,y,z$ in those rows hitting $j,l,i$, respectively, $u(x)+u(y)+u(z)$ costs at most $25$.
+
+To see this, suppose $r_s$ is outside the span of $H$, where $|R\setminus H|\le3$. In any row, an entry hitting $s$ can be changed to one outside the span of $H$ at cost at most $12$. Start with $X=\{r_s\}$ and grow $X$ within $R\setminus H$ using supports of row entries hitting $X$. If none of these entries escapes and no new slot can be reached, let $Y$ consist of those entries and $C=R\cap H$. Then $Y$ is spanned by $X\cup C$ and $r_s$ is outside the span of $Y\cup C$, so $r(Y\cup C)<|X|+|C|$. But $(R\setminus X)\cup Y$ spans the row, contradicting submodularity applied to $R\setminus X$ and $Y\cup C$. Each expansion costs at most four, as does the final escape, proving the claim about $H$.
+
+Replace $r_j$ by $x$. Next replace $r_l$ by an escaping entry of row $j$ starting from $y$, taking $H$ to be the current basis minus $r_l$. Finally replace $r_i$ by an escaping entry of row $l$ starting from $z$. The result is rainbow, and the two changes cost at most $12$ each, giving $1+12+12=25$.
+
+Fix a pivot $p$ and put $v_i=u(x_{ip})$. For $x$ in row $i$ hitting $j$, the vector $u(x)+v_j-v_i$ costs at most $27$. Use the triangle on $x,x_{jp},x_{pi}$ and subtract the pair on $x_{ip},x_{pi}$. If $i=j$, use the single replacement, if $j=p$, use the common slot, and if $i=p$, use the pair directly.
+
+\head{Two families of instructions}
+Choose a hit $f(x)$ for each occurrence. We use $2n^2$ trades of size at most $54$ given by
+\[
+ A_x=u(x)+v_{f(x)}-v_i,\qquad
+ P_{ab}=v_b-v_a
+\]
+where $i$ is the row of $x$ and $P_{ab}$ is used only if some occurrence hits both $a$ and $b$. Otherwise take the zero trade. Subtracting the two corresponding trades for a common occurrence proves the size bound for $P_{ab}$.
+
+For each rainbow basis $T$, match its occurrences to supported slots $j(x)$ bijectively. Mark $A_x$ and $P_{f(x),j(x)}$ for each $x\in T$. Exactly $2n$ distinct instructions are marked since the destinations are distinct. Their sum is $\ind T-\ind R$ by cancellation of the prices.
+
+\head{Reserve and round}
+Hold $5n$ copies of both lists of every trade. Their total length $m$ is at most $2n^2\cdot108\cdot5n=1080n^3$. Write $V$ for their incidence sum. Since $k\ge nm$, the vector $z=k\ind E-V$ has a fractional rainbow decomposition of length $t=kn-m$. Indeed its coordinates are nonnegative and the row sums are $t$. Tight sets satisfy equality, and on every other set $S$ the slack $k(nr(S)-|S|)$ covers $mr(S)\le mn$. Apply matroid intersection.
+
+For each instruction take the fractional mass of columns marking it. These masses can be made integral within $n$ per instruction while preserving their weighted sum $z-t\ind R$. The $A_x$ masses already equal $z_x$. The matrix of $P_{ab}$ masses has row sums $\sum_{f(x)=a}z_x$ and column sums $t$. Floor every cell, then match the residual row units to residual column units on the positive fractional support. The fractional parts certify Hall's inequalities. Each residual row has at most $n$ units. The new matrix has the same margins and support contained in the old support, so the price sum is unchanged.
+
+Separately round the column weights to integers, keeping length $t$ and every marked mass within $4n$ of its original value. Retain the integer parts. If $s>0$ entries are fractional, then $s\ge2$. Fewer than $s/2$ instructions are marked by more than $4n$ fractional entries, by counting incidences. Preserve these heavy sums and the total while moving along a nonzero null direction until one more variable hits $0$ or $1$. Repeat. Once a sum ceases to be heavy, its remaining change is at most $4n$.
+
+Each integral instruction count obtained from the margins differs from its count in the rounded list by at most $5n$. Apply those signed differences to the reserved lists. The resulting incidence sum together with the rounded list is $V+z=k\ind E$. All lists have retained their lengths.
+\end{proof}
+
+\section*{A sharper verified threshold}
+\begin{theorem}\label{thm:feature}
+Let $n\ge1$ and $L=1+\lceil\log_2 n\rceil$. For every integer
+\[
+       k\ge864n^2\bigl(1+\lceil49\sqrt{2nL}\rceil\bigr)
+\]
+the vector $k\ind E$ is a sum of $kn$ incidence vectors of rainbow bases.
+\end{theorem}
+\begin{proof}
+Use the refinement and instructions of Theorem~\ref{thm:quartic}. We improve the cost of each reserved basis and the number of copies of each trade.
+
+\head{A reference with a decomposable complement}
+Use the symmetric exchanges of Section~5 to choose the reference $R$ itself. In detail, start with a row basis $T$. For each other row $B_i$ in turn, take an element $x$ of the original row still in $T$. Some $y\in B_i$ can be exchanged with $x$ while preserving both bases. Otherwise all the partners of $x$ in $B_i$ lie in the closure of $T-x$. They span $x$, a contradiction. Keep the modified $T$ and set aside the modified $B_i$. The final basis $R$ meets each row once, and the other $n-1$ bases partition its complement. Thus for every $S\subseteq E$,
+\[
+           r(S)-|R\cap S|\le nr(S)-|S|=s(S).
+\]
+
+Put $H=\lceil49\sqrt{2nL}\rceil$. Hold $H+1$ copies of both sides of every instruction. Each side of length $b$ has at least $b(|R\cap S|-3)$ occurrences in $S$. Indeed the pair identity loses at most two occurrences across its two columns and the three-row replacement loses at most three in one column. Concatenating these lists and reversing trades preserve the estimate. The reserve has length $m\le216n^2(H+1)$ and incidence sum $V$. For $s(S)>0$,
+\[
+ mr(S)-V(S)\le m(s(S)+3)\le4ms(S)\le k s(S).
+\]
+For $s(S)=0$ the left side vanishes by refinement. The coordinates of $V$ are at most $m\le k$. Thus $z=k\ind E-V$ has a fractional rainbow decomposition of length $t=kn-m$ by the residual test.
+
+\head{Integral margins}
+As in Theorem~\ref{thm:quartic}, round the instruction masses while preserving their weighted sum. This time the rounding error is at most one per cell. After flooring the matrix, introduce a left and a right auxiliary vertex for each cell with fractional part $u$. Route mass $u$ from its row to the right vertex and mass $u$ from its left vertex to the column. Send $1-u$ between the auxiliary vertices. All margins are integral, and splitting vertices into unit copies gives a fractional perfect matching. Hall's theorem yields an integral matching on the same support. The two auxiliary vertices either match one another or use both outer edges, adding at most one to the cell.
+
+\head{Rounding the columns}
+The case $t=0$ is immediate. For $t>0$, take the rational fractional list and clear denominators. Use this multiset as the common set of options in $t$ groups. For each option use its binary vector of marked instructions divided by $\sqrt{2n}$. It has norm one. The grouped estimate in Section~10 gives one selection per group, with uniform marginals. For any one instruction, write $D$ for its selected count minus its original fractional mass. Testing that coordinate with $\pm\sqrt L$ gives
+\[
+       \E\exp\bigl(\pm D\sqrt{L/(2n)}\bigr)\le \exp(45L).
+\]
+Summing both signs over all instructions costs at most $4n^2\exp(45L)\le\exp(49L)$. Choose a single outcome with sum no larger than its expectation. Then $|D|\le H$ simultaneously. The two integral instruction vectors therefore differ by at most $H+1$ in every coordinate. The reserved trades absorb their difference and complete the decomposition exactly as in Theorem~\ref{thm:quartic}.
+\end{proof}
+
+\head{A verified additive estimate}
+For any $N\ge0$, start with a fractional rainbow list of length $N$ with occurrence counts $N/n$. Apply the same rounding to occurrence indicators. Each column marks $n$ of them, so every final count has error at most $2n$. Choose between the two endpoints along each null direction with probabilities proportional to the distances to the opposite endpoints. Each count retains expectation $N/n$. Theorem~\ref{thm:additive} gives stronger concentration and a smaller error on at least one outcome.
+
+\section{Rounding on the entire polytope}
+
+The correction map gives a further verified improvement if we bound the norm of a column by the triangle inequality. This avoids both the filling argument and the restriction to a smaller convex hull.
+
+\begin{theorem}\label{thm:quadratic}
+For every positive rank $n$ and every integer
+\[
+                         k\ge 7\,056\,000 n^2 L^2,
+                  \qquad L=1+\lceil\log_2 n\rceil ,
+\]
+the $k$ copies of each occurrence can be partitioned into $kn$ rainbow bases. The original bases may overlap.
+\end{theorem}
+
+\begin{proof}
+Use the tight-set refinement of Theorem~\ref{thm:quartic}. In this proof a test is a point count or the ratio $(r(A)-|A\cap T|)/(nr(A)-|A|)$ for an arbitrary positive-slack subset $A$. Every rainbow basis saturates every tight set in the refinement. The following details specify the constants in the formal proof.
+
+\head{Cost of the direct lists}
+Use the construction of Lemma~\ref{lem:direct} for \emph{all} $n^2$ entries, including the anchors and the final row. The formal calculation of \eqref{eq:weight-id} gives at most 27 bases per side and total weight loss over the two sides at most $203\delta$. In the distinct-slot case the three-cycle calculation uses at most 25 per side with loss at most $201\delta$. Subtracting the two-cycle on $i,p$ costs at most two per side and $2\delta$. Repeated indices use only the common-target or two-cycle calculation. The precise local estimates are proved in \texttt{Optimal.three}, \texttt{Optimal.two} and \texttt{Atlas.ticket} in the Lean project, with the sign of the weights reversed there.
+
+For any convex combination of tests, the auxiliary affine price $g$ constructed from the original rows in Section~3 satisfies the sharper bound $\ell(T)\le 2+ng(T)$ for these tests, as proved in \texttt{Price.simultaneous}. The minimizing reference therefore has every test at most five. A list of length $a$ in the construction loses at most $3a$ marked entries relative to $a$ copies of this reference, so its total on a test is at most $8a$. Four signed lists give a direct adjustment with at most 108 bases per side and total at most 1728 on each test.
+
+For an entry $e$ in row $i$ with target $j$, combining it with $u_j$ incurs gap parameter
+\[
+ \gamma(e,j)+\gamma(e_{ip},p)+2d_j+\beta_j+(\beta_p+d_p)+d_p .
+\]
+Summing this expression over all entries with $j=t(e)$ costs at most $30n$, since $\sum d_i,\sum\beta_j\le3$ and $n(\beta_p+d_p)\le6$. With $e=a_i$ and $j=s_i$ the sum over anchors is at most 30, using $\sum\eta_i\le3$. Thus the price of all direct adjustments is bounded by
+\[
+                216n^2(3/n)+203(30n+30n)\le 13\,000n .
+\]
+
+\head{One choice for all tests}
+It suffices to treat point tests and positive-slack flats. A flat is encoded by at most $n$ generators, giving at most $n^2+(n^2+1)^n\le\exp(4nL)$ tests. Divide charges by 4000 and let $x_i$ be the total scaled charge on test $i$. Among legal choices with the individual bounds above, minimize $\sum_i\exp(x_i)$. A change of one adjustment removes and adds charges $a_i,b_i\in[0,1/2]$. Since $\exp(b_i-a_i)\le1-a_i/2+2b_i$, minimality gives
+\[
+                 \sum_i e^{x_i}a_i\le4\sum_i e^{x_i}b_i .
+\]
+Choose a competing collection for the convex combination proportional to $e^{x_i}$. Sum the inequalities for the separate changes to obtain $\sum_i e^{x_i}x_i\le13n\sum_i e^{x_i}$. Now $e^{13n}\ge e^{x_i}(1+13n-x_i)$ gives $x_i\le13n+4nL$ for every test. Restoring the scale gives $68\,000nL$. For a subset $A$ with closure $C$, its unnormalized deficit equals that of $C$ plus the number of entries in $C\setminus A$. The slack also increases by $|C\setminus A|$. This proves the same bound for $A$, including when $C$ is tight.
+
+\head{Reserve and rounding}
+Use the final-row trees of Section~5, with the reference obtained by symmetric exchanges. Its tests are at most one, so the same bound of 1728 applies to each edge. Set $H=98nL$. Reserve $H$ copies of both sides for each direct adjustment and $2LH$ for each tree edge. On every test the total is at most
+\[
+                68\,000nLH+1728n(2LH)\le72\,000nLH .
+\]
+By hypothesis this is at most $k$, so the residual criterion gives a rational fractional list with the required remaining counts and integral length.
+
+For a demand vector $y$ use all point coordinates and the dyadic block sums on a common ordering of the forest. Here $y^*=\sum_{i,e\in B_i}y_e q_{ie}$ since every row is handled directly. Each unit vector maps to one point and a signed pair of positions at each of $L$ levels. Its squared norm is at most $1+2L\le4L$. Thus a rainbow column has norm at most $2n\sqrt L$. There are at most $n^2+nL\le2n^2$ coordinates. Apply the grouped rounding of Theorem~\ref{thm:feature} to the column vectors divided by $2n\sqrt L$. The same exponential estimate gives coordinate errors at most $49\sqrt L\cdot 2n\sqrt L=H$ at the original scale.
+
+The remaining error is integral with zero row and tight-set sums. Each union of slots closed under common support corresponds to a tight set, so the final-row demand sums to zero in every tree. The direct coefficients are bounded by $H$ and the tree coefficients by $2LH$ by the prefix decomposition in Section~6. The reserved lists absorb these errors with no change of length.
+\end{proof}
+
+\section*{A verified factorial bound}
+The matching walk in Section~7 gives a decomposition at $d=(n-1)!$. Count all $n!$ walks. Each first-row occurrence appears on $(n-1)!$ walks. In any later row an occurrence survives all but one of the $n$ first choices, since the deletions form a bijection. By induction it appears $(n-2)!$ times in each surviving branch.
+
+Now fix a rainbow basis $R=\{r_i\}$ and match row $i$ to its slots by supported exchanges. Write $x_{ij}$ for the entry matched to $r_j$, so $x_{ii}=r_i$. For each unordered pair $i,j$ remove $r_i,r_j$ and try $x_{ij},x_{ji}$. If this gives a basis, take it and $R$. Otherwise the two new entries are parallel after contracting the retained entries. Each may then replace its own row's reference element separately, by the two supported exchanges. Take the resulting two bases. In both cases the sum of the two incidence vectors is
+\[
+  2\ind R+\delta_{x_{ij}}+\delta_{x_{ji}}-\delta_{r_i}-\delta_{r_j}.
+\]
+Summing and adding $n$ more copies of $R$ gives $n^2$ rainbow bases with total $\ind E+n(n-1)\ind R$.
+
+Given any decomposition at $d>0$, write $k=qd+t$ with $0\le t<d$. Take $q$ copies of that list. Select $t$ distinct positions in the original list, allowing equal bases in different positions. If $q\ge n(n-1)$, replace $n(n-1)$ copies of each selected position by the corresponding $n^2$ bases above. Each replacement adds $\ind E$. This proves the conclusion whenever $k\ge n(n-1)d$.
+
+\section{Explicit threshold in the formal proof}
+
+Lean verifies Theorems~\ref{thm:main}--\ref{thm:quadratic} and the factorial bound, including rank one and overlapping input bases. The proof of Theorem~\ref{thm:main} in \texttt{Repetition.matroidMain} takes
+\[
+  A=64+\lceil 10\exp(32)\rceil,\qquad
+  C=32\bigl(9\cdot72\,000\cdot3922+2A\bigr).
+\]
+The more precise sufficient condition in \texttt{Repetition.matroidRepetitionBound} is
+\[
+  H=1+\left\lceil3920\sqrt n\,L^{3/2}\right\rceil,\qquad
+  P=72\,000 nLH,\qquad k\ge 9P+2AnL .
+\]
+Indeed $H\le3922\sqrt n\,L^{3/2}$ and $L\le4\log(2n)$. These constants are deliberately loose. We give the details that differ from the preceding argument, so that the formal statement can be compared with the analytic proof.
+
+\head{Filling by a potential}
+Use the direct lists and trees of Theorem~\ref{thm:quadratic} with this new $H$. Their reserve costs at most $P$ on every test. Start with this list, and maintain an integer test bound $t$, initially $P$. Write $g=nt-|W|$ for the current excess in columns. If $g>ALn$, raise $t$ by $s=\lfloor g/n\rfloor+1$. The residual now has length $N=g+ns\le3g$ and multiplicities at least $AL$.
+
+At remaining length $D>N/4$, use
+\[
+  r_D=\tfrac12\exp(-32D/N),\qquad
+  \Psi_D(z)=\sum_{e\in E}\exp(-r_D z_e).
+\]
+Initially $\Psi_N\le e^{-2}$ since $|E|=n^2$ and $r_N AL\ge5L$. This bound ensures $z_e\ge2$ throughout. For any positive costs $c_e$, the removal calculation in \texttt{Measure.pick} gives a removable $T$ with
+\[
+               D\sum_{e\in T} c_e\le2\sum_e z_e c_e .
+\]
+In fact, in the local price argument a basis violating a positive-slack inequality has deficit strictly greater than its slack, hence slack below $n$. For every reference spanning that set the last term of \eqref{eq:price} is at most $1/2$, so the chosen determinant coordinates must contribute at least $1/2$. More than half the reference mass spans the set since $D\ge16n$. Thus a violating basis incurs average price at least $1/4$. The average price over all bases is at most $2n/D\le1/8$. At least half the mass remains eligible, giving the asserted cost bound. Zero-slack inequalities are tight on the whole support.
+
+Choose $c_e=\exp(-r_{D-1}z_e)$. The inequalities $e^u\le1+2u$ for $0\le u\le1/2$ and $D(r_{D-1}-r_D)\ge4r_{D-1}$ give
+$\Psi_{D-1}(z-\ind T)\le\Psi_D(z)$.
+The latter rate inequality follows from $N\ge32$ and $e^{-32/N}\le1-16/N$. Continuing to $D\le N/4$ replaces $g$ by at most $3g/4$. Since $ns\le2g$, the quantity $nt+8g$ never increases across completed stages. At termination $t\le9P$ and $g\le ALn$.
+
+\head{A deterministic support calculation}
+Divide the vectors of Theorem~\ref{thm:quadratic} by $2\sqrt L$, so each has norm at most one. Let $X(T)$ be the sum on $T$ centred by the uniform mean. For any linear functional $w$ minimize $w(X(T))$ over rainbow bases, obtaining $d\le0$. Prescribe one entry of the minimizer as in Section~7. For at least one choice the conditional mean $x$ satisfies $w(x)\le d/n$ and $\norm{x}_2\le4$. Put
+\[
+   r=\sqrt L/(4\sqrt n),\quad
+   \Phi(x)=\exp\bigl(r\sqrt{\norm x_2^2+n}\bigr),\quad
+   a=(1-d)\exp(-10L).
+\]
+A step of the live-basis walk changes its conditional mean by a vector $y$ of norm at most four and conditional expectation zero. The square-root estimate of Section~7 and $e^u\le1+u+u^2$ for $|u|\le1$ give an average increase factor for $\Phi$ of at most $\exp(8r/\sqrt n+16r^2)$. At each step choose a continuation minimizing the linear score plus $a\Phi$ multiplied by this factor for every remaining step. The initial potential including all remaining factors is at most $\exp(5L)$. Hence some $U$ satisfies
+\[
+       w(X(U))+a\Phi(X(U))\le d/n+a\exp(5L).
+\]
+Since $2n\exp(5L)\le\exp(10L)$ and $w(X(U))\ge d$, this gives
+\[
+        2n\,w(X(U))\le d+1,\qquad
+        \norm{X(U)}_2\le40\sqrt{nL}.
+\]
+Returning to the original vectors gives radius $80\sqrt n\,L$. The score inequality holds for those vectors as well, by rescaling the input functional.
+
+\head{Rational approximation and completion}
+The length-$g$ residual at $t$ has a fractional decomposition. Increasing the target to $k$ adds a uniform term, giving final length $D=g+n(k-t)\ge2ng$ without changing the centred target $b$. Write $V(T)$ for the centred sums at the original scale. The score inequality gives a column $U$ of the stated radius with
+\[
+               w(D V(U)-b)\le D .
+\]
+Indeed $w(b)\ge gd$, and $D/(2n)\ge g$ with $d\le0$. To approximate $b$, repeatedly apply this inequality with the current sum of the vectors $DV(U)-b$ as the inner-product direction. Its squared norm grows by at most $2D+\max_T\norm{DV(T)-b}_2^2$ per step. After sufficiently many steps, the average has norm at most one. Multiplying the empirical frequencies by $D$ now gives a rational list of length $D$ with error at most one in each coordinate.
+
+Apply the grouped rounding argument to the centred columns divided by $80\sqrt n\,L$. The rounding error is at most $49\sqrt L\cdot80\sqrt n\,L$ per coordinate. Including the approximation error gives the stated $H$. The exact list length restores the centring term, and the reserve absorbs all errors as in Theorem~\ref{thm:quadratic}.
+
+The \href{https://github.com/cosecantai/rota-repetitions}{repository} contains the Lean project. Independent review is pending.
+\subsection*{Use of AI tools}
+The present work follows a study of Rota's conjecture by the research agent cosecant.ai. OpenAI Codex developed the follow-up arguments and assisted with mathematical checks, Lean formalization, literature comparisons and manuscript preparation. Coresource AI, Inc., with which the authors are affiliated, develops cosecant.ai.
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{gsw} N. Bansal, D. Dadush, S. Garg and S. Lovett. \href{https://arxiv.org/pdf/1708.01079\#page=4}{The Gram--Schmidt Walk: A Cure for the Banaszczyk Blues}. arXiv:1708.01079, Theorem 1.3, 2017.
+\bibitem{ercan} E. Ercan. \href{https://arxiv.org/abs/2612.11180}{Linear saturation for Rota's basis conjecture in every rank, and two copies in almost every even rank}. arXiv:2612.11180, 2026.
+\bibitem{hernandez} Hernandez Juan. \href{https://hexagonmath.org/pdf/2611.00941v1}{The lattice of rainbow bases}. Hexagon 2611.00941v1, 2026.
+\bibitem{hssz} C. Harshaw, F. S\"avje, D. Spielman and P. Zhang. \href{https://arxiv.org/abs/1911.03071}{Balancing covariates in randomized experiments with the Gram--Schmidt walk design}. arXiv:1911.03071, 2023 revision.
+\bibitem{lin} Y.-C. Lin. \href{https://hexagonmath.org/pdf/2612.01759v1}{The lattice of rainbow bases in a matroid and a polynomial bound for repeated decompositions}. Hexagon 2612.01759v1, 13 December 2026.
+\bibitem{schrijver} A. Schrijver. \emph{Combinatorial Optimization: Polyhedra and Efficiency}. Springer, 2003. \href{https://page.math.tu-berlin.de/~felsner/Lehre/SemMatS/Literatur/Schrijver-41\%3AMatIntersection.pdf}{Chapter 41, Matroid intersection}.
+\end{thebibliography}
+\end{document}
