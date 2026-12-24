@@ -3,7 +3,7 @@ Ancillary files for the paper
     A bound for repeated decompositions into rainbow bases
     Sidhartha Mani and Pranjal Mittal (Coresource AI, Inc.)
 
-This manuscript has no Lean formalization. Finite computations illustrate the local integer corrections. The global rounding and multiplicity bound require independent review.
+Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified.
 
 FILES
 
@@ -14,7 +14,14 @@ FILES
     ../scripts/
         Reproducibility scripts.
 
+    ../RotaRectangular/Repetition.lean
+        Rational residual criterion and exact decompositions at multiples.
+
 HOW TO REPRODUCE
+
+With Git and elan installed, run from the repository root
+
+python3 scripts/verify.py
 
 
 Run the finite checks with Python 3.10 or later.

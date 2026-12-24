@@ -1,0 +1,3 @@
+module
+public import RotaRectangular.Packing.Representatives
+public import RotaRectangular.Repetition

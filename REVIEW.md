@@ -2,7 +2,7 @@
 
 Track the supply of integer corrections through the final rounding step and check every multiplicity above the threshold.
 
-This manuscript has no Lean formalization. Finite computations illustrate the local integer corrections. The global rounding and multiplicity bound require independent review.
+Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified.
 
 - [ ] Reconstruct the main estimate and check all quantifiers and boundary cases.
 - [ ] Compare the proof with the cited sources and confirm the stated scope of the diagnostics.

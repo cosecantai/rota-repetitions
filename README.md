@@ -15,9 +15,13 @@ For the two rows $(a,b)$ and $(a,b)$ with independent $a,b$, use $(a,b)$ and $(b
 Lin gives the sufficient bound $2n^5$. We follow the integral correction strategy and bound the required multiplicity through local exchanges, sampling and discrepancy. See [Lin, The lattice of rainbow bases in a matroid and a polynomial bound for repeated decompositions](https://hexagonmath.org/pdf/2612.01759v1). [Literature notes](NOVELTY.md) record the limits of the comparison.
 
 
+## Formal proof
+
+[Repetition.lean](RotaRectangular/Repetition.lean) constructs rational weights of total mass $n$ with marginal one at each occurrence. Clearing denominators gives integer counts for $kn$ rainbow bases, each occurrence used exactly $k$ times, whenever $d$ divides $k$. See `Repetition.matroidMultiples`.
+
 ## Status
 
-This manuscript has no Lean formalization. Finite computations illustrate the local integer corrections. The global rounding and multiplicity bound require independent review. The unrestricted conjecture remains open in this work.
+Lean verifies the rational residual criterion with all subset tests. It also gives each positive-rank instance a positive integer $d$ such that every multiple of $d$ admits an exact decomposition. The proof gives no bound on $d$. The rounding argument for every sufficiently large multiplicity and the additive bound remain unverified. The unrestricted conjecture remains open in this work.
 
 The manuscript has been typeset and the included checks have run. Independent review is pending. Track the supply of integer corrections through the final rounding step and check every multiplicity above the threshold.
 
@@ -26,6 +30,8 @@ The manuscript has been typeset and the included checks have run. Independent re
 The [paper directory](paper/) contains the standalone source, PDF and [ancillary guide](paper/README.txt). The [scripts directory](scripts/) contains the reproducibility tools. The [checksums](SHA256SUMS) identify the files in this review package.
 
 ## Building
+
+Install elan and Git and run `python3 scripts/verify.py` at the root to build the library, audit dependencies and replay every local module.
 
 
 Run the finite checks with Python 3.10 or later.
